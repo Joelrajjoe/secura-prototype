@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURA v2.0 | Privacy-Enhanced Federated Face Recognition</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .toggle-container { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #30363d; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #238636; }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .security-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .badge-safe { background: #238636; color: white; }
+        .badge-risk { background: #da3633; color: white; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>SECURA v2.0</h1>
+            <p>Research-Level Privacy-Preserving Federated Face Recognition</p>
+            <div class="toggle-container" style="justify-content: center; margin-top: 10px;">
+                <span>SECURA Mode:</span>
+                <label class="switch">
+                    <input type="checkbox" id="secura-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+                <span id="secura-status" style="color: #238636; font-weight: bold;">ACTIVE (Protected)</span>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- Left Column: Input & Controls -->
+            <div class="column">
+                <div class="card">
+                    <h2>Face Data Input</h2>
+                    <div class="upload-section" onclick="document.getElementById('file-input').click()">
+                        <p id="upload-text">Click to upload face image</p>
+                        <input type="file" id="file-input" hidden accept="image/*">
+                        <img id="image-preview" alt="Preview">
+                    </div>
+                    <button id="extract-btn" class="action-btn">Extract Embedding</button>
+                    <button id="load-sample-btn" class="action-btn secondary-btn" style="margin-top: 10px;">Load Research Sample</button>
+                    <div id="loading-extract" class="loading">MobileFaceNet Analyzing...</div>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2>Privacy Layer (Adaptive DP)</h2>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="epsilon-slider">Privacy Budget (ε)</label>
+                            <input type="range" id="epsilon-slider" min="0.1" max="5.0" step="0.1" value="1.0">
+                            <div id="epsilon-value" style="font-weight: bold; color: #58a6ff;">1.0</div>
+                        </div>
+                        <div id="privacy-indicator" class="privacy-indicator">Mechanism: Gaussian</div>
+                        <div style="margin-top: 10px;">
+                            <label><input type="checkbox" id="inversion-toggle" checked> Inversion-Resistant Mapping</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2>Security Audit Layer</h2>
+                    <div class="description-text">Simulate real-world attacks to verify defense strength.</div>
+                    <div class="controls">
+                        <button id="audit-btn" class="action-btn danger-btn" disabled>Run Security Audit</button>
+                    </div>
+                    <div id="audit-results" style="margin-top: 15px; display: none;">
+                        <div class="metric-item">
+                            <span>Reconstruction Failure Score (RFS):</span>
+                            <span id="metric-rfs" class="metric-value">N/A</span>
+                        </div>
+                        <div class="metric-item">
+                            <span>Inference Risk:</span>
+                            <span id="metric-risk" class="security-badge">N/A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Metrics & Visualization -->
+            <div class="column">
+                <div class="card">
+                    <h2>Federated Learning Layer</h2>
+                    <div class="description-text">Secure Aggregation (Masked) & Reputation Scoring.</div>
+                    <button id="federated-btn" class="action-btn secondary-btn" disabled>Simulate Masked Aggregation</button>
+                    <div class="metric-box" style="margin-top: 15px;">
+                        <div class="metric-label">Global Model Utility</div>
+                        <div class="metric-value" id="metric-global-sim">N/A</div>
+                    </div>
+                    <div class="table-container" style="margin-top: 15px;">
+                        <table class="client-table">
+                            <thead>
+                                <tr><th>Client</th><th>ε</th><th>Utility</th><th>Reputation</th></tr>
+                            </thead>
+                            <tbody id="client-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2>Experimentation Module</h2>
+                    <div class="description-text">Privacy vs Accuracy vs Attack Resistance.</div>
+                    <button id="evaluate-btn" class="action-btn">Run Privacy Experiment</button>
+                    <div class="graph-container">
+                        <img id="accuracy-graph" class="graph-image" style="display: none;">
+                    </div>
+                    <div class="table-container" style="margin-top: 15px;">
+                        <table class="client-table" id="experiment-table" style="display: none;">
+                            <thead>
+                                <tr><th>ε</th><th>Accuracy</th><th>FAR</th><th>FRR</th></tr>
+                            </thead>
+                            <tbody id="experiment-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <h2>Deployment & Export</h2>
+            <div class="controls" style="display: flex; gap: 10px;">
+                <button onclick="exportModel('onnx')" class="action-btn">Prepare ONNX Hook</button>
+                <button onclick="exportModel('tflite')" class="action-btn">Prepare TFLite Hook</button>
+            </div>
+        </div>
+
+        <div class="log-container" style="margin-top: 40px; border-top: 1px solid #30363d; padding-top: 20px;">
+            <h2>⚡ System Flow Monitor (FedX)</h2>
+            <div id="log-panel" class="log-panel"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
